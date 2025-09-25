@@ -1,0 +1,11 @@
+llm:
+  provider: llama
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/llama-client-db
+    username: postgres
+    password: postgres
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
