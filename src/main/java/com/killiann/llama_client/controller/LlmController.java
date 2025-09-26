@@ -9,7 +9,7 @@ import reactor.core.publisher.Mono;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/llm")
+@RequestMapping("/api")
 public class LlmController {
 
     private final LlmService llmService;

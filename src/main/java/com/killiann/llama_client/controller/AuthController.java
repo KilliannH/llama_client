@@ -1,5 +1,6 @@
 package com.killiann.llama_client.controller;
 
+import com.killiann.llama_client.dto.LoginRequest;
 import com.killiann.llama_client.model.User;
 import com.killiann.llama_client.security.JwtService;
 import com.killiann.llama_client.service.UserService;
@@ -25,14 +26,17 @@ public class AuthController {
         if (userService.findByUsername(user.getUsername()).isPresent()) {
             return ResponseEntity.badRequest().body("Username déjà utilisé");
         }
+        if (userService.findByEmail(user.getEmail()).isPresent()) {
+            return ResponseEntity.badRequest().body("Email déjà utilisé");
+        }
         User saved = userService.register(user);
         return ResponseEntity.ok(saved);
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody User user) {
-        return userService.findByUsername(user.getUsername())
-                .filter(u -> userService.checkPassword(user.getPassword(), u.getPassword()))
+    public ResponseEntity<?> login(@RequestBody LoginRequest req) {
+        return userService.findByEmail(req.getEmail())
+                .filter(u -> userService.checkPassword(req.getPassword(), u.getPassword()))
                 .map(u -> ResponseEntity.ok(jwtService.generateToken(u.getUsername())))
                 .orElse(ResponseEntity.status(401).body("Invalid credentials"));
     }
