@@ -20,7 +20,9 @@ public class LlamaService implements LlmService {
                 .bodyValue(Map.of(
                         "prompt", request.getPrompt(),
                         "max_tokens", request.getMaxTokens(),
-                        "temperature", request.getTemperature()
+                        "temperature", request.getTemperature(),
+                        "top_p", request.getTopP(),
+                        "repeat_penalty", request.getRepeatPenalty()
                 ))
                 .retrieve()
                 .bodyToMono(Map.class)

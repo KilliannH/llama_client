@@ -32,7 +32,7 @@ public class LlmConfig {
             );
             case "llama" -> new LlamaService(
                     builder
-                            .baseUrl("http://localhost:8080/v1")
+                            .baseUrl("http://localhost:8000/v1")
                             .build()
             );
             default -> throw new IllegalArgumentException("Unknown provider: " + provider);
