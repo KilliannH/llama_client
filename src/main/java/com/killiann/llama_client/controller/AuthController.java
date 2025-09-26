@@ -1,0 +1,39 @@
+package com.killiann.llama_client.controller;
+
+import com.killiann.llama_client.model.User;
+import com.killiann.llama_client.security.JwtService;
+import com.killiann.llama_client.service.UserService;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/api/auth")
+public class AuthController {
+    private final JwtService jwtService;
+    private final UserService userService;
+
+    public AuthController(JwtService jwtService, UserService userService) {
+        this.jwtService = jwtService;
+        this.userService = userService;
+    }
+
+    @PostMapping("/register")
+    public ResponseEntity<?> register(@RequestBody User user) {
+        if (userService.findByUsername(user.getUsername()).isPresent()) {
+            return ResponseEntity.badRequest().body("Username déjà utilisé");
+        }
+        User saved = userService.register(user);
+        return ResponseEntity.ok(saved);
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<?> login(@RequestBody User user) {
+        return userService.findByUsername(user.getUsername())
+                .filter(u -> userService.checkPassword(user.getPassword(), u.getPassword()))
+                .map(u -> ResponseEntity.ok(jwtService.generateToken(u.getUsername())))
+                .orElse(ResponseEntity.status(401).body("Invalid credentials"));
+    }
+}
